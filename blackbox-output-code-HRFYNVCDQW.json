@@ -1,0 +1,474 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import {
+  Mic,
+  Volume2,
+  BookOpen,
+  MessageCircle,
+  GraduationCap,
+  Settings,
+  LogOut,
+  Globe,
+  User,
+  Flag,
+} from "lucide-react";
+
+// --- CONFIGURATION DATA ---
+const EXAM_DATA = {
+  SSC: {
+    name: "SSC CGL",
+    topics: [
+      "Synonyms",
+      "Idioms",
+      "One Word Substitution",
+      "Fill in the Blanks",
+      "Error Detection",
+    ],
+  },
+  BANKING: {
+    name: "Banking PO",
+    topics: [
+      "Reading Comprehension",
+      "Cloze Test",
+      "Sentence Improvement",
+      "Error Detection",
+    ],
+  },
+  ELITES: {
+    name: "ELITES Exam",
+    topics: [
+      "Vocabulary",
+      "Logical Reasoning",
+      "Analogy",
+      "Critical Reasoning",
+    ],
+  },
+  DUALINGO: {
+    name: "Dualingo Prep",
+    topics: ["Basic Verbs", "Daily Phrases", "Pronunciation"],
+  },
+};
+
+const INDIAN_LANGUAGES = [
+  { code: "te-IN", name: "Telugu" },
+  { code: "hi-IN", name: "Hindi" },
+  { code: "ta-IN", name: "Tamil" },
+  { code: "ml-IN", name: "Malayalam" },
+  { code: "kn-IN", name: "Kannada" },
+  { code: "en-US", name: "English" },
+];
+
+// --- MAIN COMPONENT ---
+export default function TaraEnglish() {
+  // App State
+  const [page, setPage] = useState("login"); // login, path_selector, dashboard
+  const [pathType, setPathType] = useState(""); // everyday, exam
+  const [user, setUser] = useState(null);
+
+  // Login Handler
+  const handleLogin = (mobile) => {
+    setUser(mobile);
+    setPage("path_selector");
+  };
+
+  // Path Selection Handler
+  const handleSelectPath = (path) => {
+    setPathType(path);
+    setPage("dashboard");
+  };
+
+  // Logout Handler
+  const handleLogout = () => {
+    setUser(null);
+    setPage("login");
+    setPathType("");
+  };
+
+  // Render Pages
+  return (
+    <>
+      {page === "login" && <LoginPage onLogin={handleLogin} />}
+      {page === "path_selector" && (
+        <PathSelectorPage onSelectPath={handleSelectPath} />
+      )}
+      {page === "dashboard" && pathType === "everyday" && (
+        <EverydayDashboard onLogout={handleLogout} />
+      )}
+      {page === "dashboard" && pathType === "exam" && (
+        <ExamDashboard onLogout={handleLogout} />
+      )}
+    </>
+  );
+}
+
+// --- 1. LOGIN PAGE ---
+function LoginPage({ onLogin }) {
+  const [mobile, setMobile] = useState("");
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+        <div className="text-center mb-8">
+          <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <span className="text-4xl">🤖</span>
+          </div>
+          <h1 className="text-3xl font-bold text-gray-800">TARA English</h1>
+          <p className="text-gray-500 mt-2">Your Personal AI Guide</p>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onLogin(mobile);
+          }}
+          className="space-y-4"
+        >
+          <input
+            type="text"
+            placeholder="Mobile Number / Email"
+            value={mobile}
+            onChange={(e) => setMobile(e.target.value)}
+            className="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="w-full bg-blue-600 text-white p-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition"
+          >
+            Get OTP / Login
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// --- 2. PATH SELECTOR PAGE ---
+function PathSelectorPage({ onSelectPath }) {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center p-4">
+      <div className="text-center max-w-4xl">
+        <h2 className="text-3xl font-bold text-gray-700 mb-4">
+          Hello! Choose Your Goal
+        </h2>
+        <p className="text-gray-500 mb-12">
+          Select the path that matches your requirement
+        </p>
+
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Everyday Path */}
+          <button
+            onClick={() => onSelectPath("everyday")}
+            className="group p-10 bg-green-50 hover:bg-green-100 rounded-3xl border-4 border-green-400 hover:border-green-600 transition-all transform hover:scale-105 shadow-xl"
+          >
+            <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition">
+              <MessageCircle className="text-green-600" size={48} />
+            </div>
+            <h3 className="text-2xl font-bold text-green-800 mb-2">
+              Everyday English
+            </h3>
+            <p className="text-green-600">
+              For Daily Conversation, Travel & Kids
+            </p>
+          </button>
+
+          {/* Exam Path */}
+          <button
+            onClick={() => onSelectPath("exam")}
+            className="group p-10 bg-red-50 hover:bg-red-100 rounded-3xl border-4 border-red-400 hover:border-red-600 transition-all transform hover:scale-105 shadow-xl"
+          >
+            <div className="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition">
+              <GraduationCap className="text-red-600" size={48} />
+            </div>
+            <h3 className="text-2xl font-bold text-red-800 mb-2">
+              Exam Preparation
+            </h3>
+            <p className="text-red-600">
+              For SSC CGL, Banking & Elites
+            </p>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- 3. EVERYDAY DASHBOARD ---
+function EverydayDashboard({ onLogout }) {
+  // State Management
+  const [ageGroup, setAgeGroup] = useState("kid"); // kid, teen, adult
+  const [taraPersona, setTaraPersona] = useState("Friend"); // Friend, Teacher
+  const [taraAccent, setTaraAccent] = useState("US"); // US, UK
+  const [nativeLang, setNativeLang] = useState("Telugu");
+
+  // Voice State
+  const [isListening, setIsListening] = useState(false);
+  const [transcript, setTranscript] = useState("");
+  const [chatHistory, setChatHistory] = useState([]);
+  const [taraSpeaking, setTaraSpeaking] = useState(false);
+
+  const recognitionRef = useRef(null);
+  const synthRef = useRef(null);
+
+  // Initialize Speech Recognition
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    
+    synthRef.current = window.speechSynthesis;
+
+    if (!("webkitSpeechRecognition" in window)) {
+      console.warn("Voice recognition not supported");
+      return;
+    }
+
+    const recognition = new window.webkitSpeechRecognition();
+    
+    // Set language based on native language selection
+    const langConfig = INDIAN_LANGUAGES.find((l) => l.name === nativeLang);
+    recognition.lang = langConfig ? langConfig.code : "en-US";
+    
+    recognition.continuous = false;
+    recognition.interimResults = true;
+
+    recognition.onresult = (event) => {
+      const result = event.results[0][0].transcript;
+      setTranscript(result);
+      if (event.results[0].isFinal) {
+        handleUserMessage(result);
+      }
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    recognitionRef.current = recognition;
+  }, [nativeLang]);
+
+  const startListening = () => {
+    setIsListening(true);
+    recognitionRef.current?.start();
+  };
+
+  const stopListening = () => {
+    setIsListening(false);
+    recognitionRef.current?.stop();
+  };
+
+  const handleUserMessage = (msg) => {
+    // Add user message to chat
+    setChatHistory([...chatHistory, { role: "user", text: msg }]);
+
+    // Generate TARA Response (Mock AI)
+    let response = "";
+
+    if (nativeLang !== "English") {
+      response = `TARA: I understood you spoke in ${nativeLang}. You said "${msg}". In English, we might say "[Translation]. Would you like to practice this sentence?`;
+    } else {
+      if (taraPersona === "Teacher") {
+        response = `TARA (Teacher): Good. Now try to speak with better pronunciation. Repeat after me: "${msg}"`;
+      } else {
+        response = `TARA (Friend): Oh cool! Tell me more about that. How do you say it in your language?`;
+      }
+    }
+
+    setTimeout(() => {
+      setChatHistory((prev) => [...prev, { role: "tara", text: response }]);
+      speakResponse(response);
+    }, 500);
+  };
+
+  const speakResponse = (text) => {
+    setTaraSpeaking(true);
+    const synth = synthRef.current;
+    if (!synth) return;
+    
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = taraAccent === "UK" ? "en-GB" : "en-US";
+    utterance.rate = 0.9;
+
+    utterance.onend = () => setTaraSpeaking(false);
+    synth.cancel();
+    synth.speak(utterance);
+  };
+
+  return (
+    <div className="flex h-screen bg-gray-100">
+      {/* Sidebar */}
+      <div className="w-72 bg-white border-r flex flex-col">
+        <div className="p-6 border-b">
+          <h2 className="text-2xl font-bold text-green-600">Daily English</h2>
+          <p className="text-sm text-gray-500">Chat with TARA</p>
+        </div>
+
+        <nav className="flex-1 p-4 space-y-2">
+          <button className="w-full flex items-center p-3 bg-green-100 text-green-800 rounded-xl font-bold">
+            <Mic className="mr-3" size={20} /> Voice Chat
+          </button>
+          <button className="w-full flex items-center p-3 hover:bg-gray-50 text-gray-600 rounded-xl">
+            <BookOpen className="mr-3" size={20} /> Vocabulary
+          </button>
+          <button className="w-full flex items-center p-3 hover:bg-gray-50 text-gray-600 rounded-xl">
+            <MessageCircle className="mr-3" size={20} /> Writing
+          </button>
+        </nav>
+
+        {/* Settings */}
+        <div className="p-4 bg-gray-50 border-t space-y-4">
+          <div>
+            <label className="text-xs font-bold text-gray-500">AGE GROUP</label>
+            <select
+              value={ageGroup}
+              onChange={(e) => setAgeGroup(e.target.value)}
+              className="w-full mt-1 p-2 border rounded-lg text-sm"
+            >
+              <option value="kid">Kids (5-12)</option>
+              <option value="teen">Teens (13-18)</option>
+              <option value="adult">Adults (19+)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-gray-500">TARA PERSONA</label>
+            <select
+              value={taraPersona}
+              onChange={(e) => setTaraPersona(e.target.value)}
+              className="w-full mt-1 p-2 border rounded-lg text-sm"
+            >
+              <option value="Friend">Friend (Casual)</option>
+              <option value="Teacher">Teacher (Strict)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-gray-500">TARA ACCENT</label>
+            <select
+              value={taraAccent}
+              onChange={(e) => setTaraAccent(e.target.value)}
+              className="w-full mt-1 p-2 border rounded-lg text-sm"
+            >
+              <option value="US">🇺🇸 US English</option>
+              <option value="UK">🇬🇧 UK English</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-gray-500">YOUR LANGUAGE</label>
+            <select
+              value={nativeLang}
+              onChange={(e) => setNativeLang(e.target.value)}
+              className="w-full mt-1 p-2 border rounded-lg text-sm"
+            >
+              {INDIAN_LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.name}>
+                  {lang.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <button
+          onClick={onLogout}
+          className="p-4 border-t flex items-center text-red-500 hover:bg-red-50"
+        >
+          <LogOut className="mr-2" size={20} /> Logout
+        </button>
+      </div>
+
+      {/* Main Chat Area */}
+      <div className="flex-1 flex flex-col relative">
+        {/* Chat Messages */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          <div className="flex justify-center">
+            <div className="bg-blue-100 p-4 rounded-xl max-w-lg text-center">
+              <p className="text-blue-800">
+                Namaste! I am TARA. I am your {taraPersona}. Tap the mic and
+                speak in {nativeLang}.
+              </p>
+            </div>
+          </div>
+
+          {chatHistory.map((msg, idx) => (
+            <div
+              key={idx}
+              className={`flex ${
+                msg.role === "user" ? "justify-end" : "justify-start"
+              }`}
+            >
+              <div
+                className={`max-w-lg p-4 rounded-xl ${
+                  msg.role === "user"
+                    ? "bg-green-500 text-white"
+                    : "bg-white border shadow"
+                }`}
+              >
+                <p>{msg.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Mic Button Area */}
+        <div className="p-6 bg-white border-t flex items-center gap-4">
+          <button
+            onMouseDown={startListening}
+            onMouseUp={stopListening}
+            className={`w-16 h-16 rounded-full flex items-center justify-center transition-all ${
+              isListening
+                ? "bg-red-500 animate-pulse"
+                : "bg-gray-800 hover:bg-gray-700"
+            } text-white shadow-lg`}
+          >
+            <Mic size={24} />
+          </button>
+
+          <div className="flex-1">
+            <p className="text-sm text-gray-500 mb-1">
+              {isListening ? "Listening..." : "Tap mic to speak"}
+            </p>
+            <div className="h-12 border-2 border-gray-200 rounded-lg flex items-center px-4 bg-gray-50">
+              <span className="text-gray-400">{transcript || "..."}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- 4. EXAM DASHBOARD ---
+function ExamDashboard({ onLogout }) {
+  const [selectedExam, setSelectedExam] = useState(null);
+  const [selectedTopic, setSelectedTopic] = useState(null);
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+
+  // Sample Questions per topic
+  const questions = [
+    {
+      q: "The synonym of 'Ephemeral' is?",
+      options: ["Permanent", "Temporary", "Eternal", "Lasting"],
+      correct: 1,
+    },
+    {
+      q: "One Word: A place where flowers are grown?",
+      options: ["Forest", "Nursery", "Garden", "Greenhouse"],
+      correct: 1,
+    },
+  ];
+
+  const speakQuestion = (text) => {
+    if (typeof window === "undefined") return;
+    const synth = window.speechSynthesis;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    synth.speak(utterance);
+  };
+
+  const currentQ = questions[currentQuestion];
+
+  return (
+    <div className="flex h-screen bg-gray-100">
+      {/* Sidebar */}
+      <div className="w-72 bg-white border-r flex flex-col">
+        <div className="p
